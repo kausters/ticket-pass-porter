@@ -1,4 +1,4 @@
-import { describe, expect, it } from '@jest/globals';
+import { describe, expect, it } from 'vitest';
 
 import { Line } from './read.model';
 import { multiLineTitleTicket, multiLineTitleTicket2, singleLineTicket } from './ticket.test.fixtures';

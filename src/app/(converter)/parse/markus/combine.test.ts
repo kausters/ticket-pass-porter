@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, jest } from '@jest/globals';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { combinePages, PageResults } from './combine';
 import { TicketReadData } from './read/read.model';
@@ -22,10 +22,10 @@ function page(id: string, tickets: TicketReadData[], scans: Scan[] = tickets.map
 }
 
 describe('combinePages', () => {
-	let consoleError: ReturnType<typeof jest.spyOn>;
+	let consoleError: ReturnType<typeof vi.spyOn>;
 
 	beforeEach(() => {
-		consoleError = jest.spyOn(console, 'error').mockImplementation(() => {});
+		consoleError = vi.spyOn(console, 'error').mockImplementation(() => {});
 	});
 
 	afterEach(() => {

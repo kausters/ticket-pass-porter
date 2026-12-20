@@ -1,24 +1,24 @@
-import { jest } from '@jest/globals';
-import { useSearchParams } from 'next/navigation';
+import type { useSearchParams } from 'next/navigation';
+import { type Mocked, vi } from 'vitest';
 
 import mockComponent from '../../lib/mock/mock-component';
-import TicketImport from './import';
-import TicketLoad from './load';
-import TicketView from './view';
+import type TicketImport from './import';
+import type TicketLoad from './load';
+import type TicketView from './view';
 
-export const useSearchPramsMock: Pick<jest.Mocked<ReturnType<typeof useSearchParams>>, 'get'> = {
-	get: jest.fn(() => null),
+export const useSearchPramsMock: Pick<Mocked<ReturnType<typeof useSearchParams>>, 'get'> = {
+	get: vi.fn(() => null),
 };
 
-jest.mock('next/navigation', () => ({
+vi.mock('next/navigation', () => ({
 	useSearchParams: () => useSearchPramsMock,
 }));
 
 export const importMock = mockComponent<typeof TicketImport>();
-jest.mock('./import', () => importMock);
+vi.mock('./import', () => ({ default: importMock }));
 
 export const loadMock = mockComponent<typeof TicketLoad>();
-jest.mock('./load', () => loadMock);
+vi.mock('./load', () => ({ default: loadMock }));
 
 export const viewMock = mockComponent<typeof TicketView>();
-jest.mock('./view', () => viewMock);
+vi.mock('./view', () => ({ default: viewMock }));

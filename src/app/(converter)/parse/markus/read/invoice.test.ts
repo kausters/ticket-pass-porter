@@ -1,4 +1,4 @@
-import { describe, expect, it, jest } from '@jest/globals';
+import { describe, expect, it, vi } from 'vitest';
 
 import { getCalendarEventData, getLocation } from './invoice';
 import { parseTicket } from './ticket';
@@ -17,7 +17,7 @@ describe('invoice location', () => {
 	});
 
 	it('leaves the location empty for an unknown branch', () => {
-		const warn = jest.spyOn(console, 'warn').mockImplementation(() => {});
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 		const tickets = [{ ...parseTicket(venueHeaderTicket), branch: 'Nezināma' }];
 		expect(getLocation(tickets)).toBeUndefined();
 		expect(getCalendarEventData(tickets)).toBeUndefined();

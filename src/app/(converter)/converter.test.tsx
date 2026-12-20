@@ -1,7 +1,7 @@
 import './converter.test.mock';
 
-import { describe, expect, it } from '@jest/globals';
 import { fireEvent, render } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
 
 import { Converter } from './converter';
 import { importMock, loadMock, useSearchPramsMock, viewMock } from './converter.test.mock';
@@ -28,7 +28,6 @@ describe('Converter', () => {
 			const { getByTestId } = render(<Converter />);
 
 			// Expect Load to be rendered with the ID from the search params
-			// @ts-ignore -- idk what's happening here
 			expect(loadMock).toHaveBeenCalledWith(expect.objectContaining({ id: '1' }), undefined);
 			expect(getByTestId('load')).toBeInTheDocument();
 		});
@@ -46,7 +45,6 @@ describe('Converter', () => {
 			fireEvent.click(importButton);
 
 			// Expect Load to be rendered with the file from Import
-			// @ts-ignore -- idk what's happening here
 			expect(loadMock).toHaveBeenCalledWith(expect.objectContaining({ file }), undefined);
 			expect(getByTestId('load')).toBeInTheDocument();
 		});
@@ -69,7 +67,6 @@ describe('Converter', () => {
 			fireEvent.click(loadButton);
 
 			// Expect View to be rendered with the invoice from Load
-			// @ts-ignore -- idk what's happening here
 			expect(viewMock).toHaveBeenCalledWith(expect.objectContaining({ invoice }), undefined);
 			expect(getByTestId('view')).toBeInTheDocument();
 		});

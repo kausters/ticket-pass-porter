@@ -1,7 +1,7 @@
-import { jest } from '@jest/globals';
+import { vi } from 'vitest';
 
 import mockComponent from '../lib/mock/mock-component';
-import { Converter } from './(converter)/converter';
+import type { Converter } from './(converter)/converter';
 
 export const converterMock = mockComponent<typeof Converter>();
-jest.mock('./(converter)/converter', () => ({ Converter: converterMock }));
+vi.mock('./(converter)/converter', () => ({ Converter: converterMock }));
