@@ -20,8 +20,6 @@ const yTolerance = 5;
 // Appears once near the end of every ticket, just before the purchase date
 const footerMarker = 'www.forumcinemas.lv';
 
-// Fixed layout before the title: [0] code, [1] auditorium, [2] section, then the title
-const titleStartIndex = 3;
 
 interface ShowTable {
 	row: string;
@@ -34,14 +32,16 @@ export function parseTicket(data: Line[]): TicketReadData {
 	// The title can wrap across several text items, so we anchor on the show-info
 	// table header instead of assuming a fixed position for everything after it.
 	const headerIndex = getShowTableHeaderIndex(data);
+	const titleStartIndex = getTitleStartIndex(data, headerIndex);
 	const showTable = getShowTable(data);
 	const purchased = getTicketPurchased(data);
 
 	return {
 		code: getTicketCode(data),
-		auditorium: data[1].str,
-		section: data[2].str,
-		name: getTicketName(data, headerIndex),
+		...getTicketVenue(data, titleStartIndex),
+		auditorium: data[titleStartIndex - 2].str,
+		section: data[titleStartIndex - 1].str,
+		name: getTicketName(data, titleStartIndex, headerIndex),
 		type: data[headerIndex - 2].str,
 		rating: data[headerIndex - 1].str,
 		row: parseInt(showTable.row, 10),
@@ -57,6 +57,25 @@ function getShowTableHeaderIndex(data: Line[]): number {
 	const index = data.findIndex((line) => line.str === showTableHeaders.time);
 	assert(index !== -1, 'Could not find the show-info table header');
 	return index;
+}
+
+function getTitleStartIndex(data: Line[], headerIndex: number): number {
+	// In reading order the code comes first, then the venue block (an optional
+	// cinema name and location, then the auditorium and section), then the title.
+	// The venue block sits above the code on the page and the title below it,
+	// so the title starts at the first item positioned below the code.
+	const codeY = data[0].y;
+	const index = data.findIndex((line, i) => i > 0 && i < headerIndex && line.y < codeY);
+	assert(index >= 3, 'Could not find the ticket title');
+	return index;
+}
+
+function getTicketVenue(data: Line[], titleStartIndex: number): Pick<TicketReadData, 'cinema' | 'branch'> {
+	// The venue header is everything between the code and the auditorium/section.
+	// Its first item is the cinema name, the rest is the branch.
+	const [cinema, ...branch] = data.slice(1, titleStartIndex - 2).map((line) => line.str.trim());
+	if (cinema === undefined) return {};
+	return branch.length > 0 ? { cinema, branch: branch.join(' ') } : { cinema };
 }
 
 function getShowTable(data: Line[]): ShowTable {
@@ -92,8 +111,8 @@ function getShowTable(data: Line[]): ShowTable {
 	};
 }
 
-function getTicketName(data: Line[], headerIndex: number): string {
-	// The title sits between the section and the type/rating, which are the two
+function getTicketName(data: Line[], titleStartIndex: number, headerIndex: number): string {
+	// The title sits between the venue block and the type/rating, which are the two
 	// items immediately before the show-info header. A long title wraps into
 	// multiple items, each possibly ending with a newline, so join them cleanly.
 	return data

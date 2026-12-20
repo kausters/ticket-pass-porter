@@ -18,6 +18,11 @@ export interface Ticket {
 	name: string;
 	rating: string;
 
+	/** Cinema name from the ticket's venue header, e.g. "Forum Cinemas" */
+	cinema?: string;
+	/** Cinema branch from the ticket's venue header, e.g. "Centrs" */
+	branch?: string;
+
 	auditorium: string;
 	section: string;
 	row: number;

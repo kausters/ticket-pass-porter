@@ -22,6 +22,14 @@ const TicketData: FunctionComponent<Props> = ({ data, className }) => {
 				<div className={styles.topLeft}>
 					<h2 className={styles.title}>Biļete</h2>
 
+					{(data.cinema || data.branch) && (
+						<p className={styles.venue}>
+							{data.cinema}
+							{data.cinema && data.branch && <br />}
+							{data.branch}
+						</p>
+					)}
+
 					<p className={styles.auditorium}>{data.auditorium}</p>
 					<p className={styles.section}>{data.section}</p>
 					<p className={styles.type}>{data.type}</p>

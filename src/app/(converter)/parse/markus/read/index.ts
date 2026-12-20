@@ -20,10 +20,12 @@ export async function read(page: PDFPageProxy): Promise<TicketInvoiceReadData> {
 		}))
 		.filter((line) => line.str.trim().length > 0);
 
+	const tickets = getTickets(lines);
+
 	return {
 		id: getInvoiceId(lines),
-		tickets: getTickets(lines),
-		location: getLocation(),
-		calendarEventData: getCalendarEventData(),
+		tickets,
+		location: getLocation(tickets),
+		calendarEventData: getCalendarEventData(tickets),
 	};
 }
