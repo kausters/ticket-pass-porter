@@ -15,6 +15,8 @@ function getTicketIndices(data: Line[]): { start: number; end: number }[] {
 		data.findIndex((line, index) => index >= fromIndex && line.str === endMarker);
 
 	const ticketCount = data.filter((line) => line.str === endMarker).length;
+	if (ticketCount === 0) return [];
+
 	const startIndex = 2;
 
 	const ticketRowIndices: { start: number; end: number }[] = [];

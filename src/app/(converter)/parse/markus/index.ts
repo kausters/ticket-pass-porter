@@ -1,6 +1,7 @@
 import { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist';
 
 import { TicketInvoiceParseData, TicketInvoiceParseResults, TicketParseData } from '../parse.model';
+import { combinePages, PageResults } from './combine';
 import { load } from './load';
 import { read } from './read';
 import { scan } from './scan';
@@ -8,31 +9,21 @@ import { scan } from './scan';
 export { isValid } from './is-valid';
 
 export async function parse(pdf: PDFDocumentProxy): Promise<TicketInvoiceParseData> {
-	const page = await pdf.getPage(1);
-	const { readResults, loadResults, scanResults } = await getResults(page);
+	const pageNumbers = Array.from({ length: pdf.numPages }, (_, index) => index + 1);
+	const pages = await Promise.all(pageNumbers.map(async (number) => getPageResults(await pdf.getPage(number))));
+	const { readResults, scanResults } = combinePages(pages);
 
-	if (scanResults?.length !== readResults.tickets.length) {
-		console.error('Scan and read results do not match, using reads only');
-		return mergeResults({ readResults, loadResults });
-	}
+	// Load needs the parsed tickets, so it runs once all pages are read
+	const loadResults = await load(readResults);
 
 	// Combine the results from read, load and scan into one object
 	return mergeResults({ readResults, loadResults, scanResults });
 }
 
-async function getResults(page: PDFPageProxy): Promise<TicketInvoiceParseResults> {
-	// Start both read and scan operations immediately to run in parallel
-	const readPromise = read(page);
-	const scanPromise = scan(page);
-
-	// Wait for the read operation to complete before starting the load operation
-	const readResults = await readPromise;
-	const loadPromise = load(readResults);
-
-	// Wait for both the scan operation and the load operation to complete
-	const [scanResults, loadResults] = await Promise.all([scanPromise, loadPromise]);
-
-	return { readResults, loadResults, scanResults };
+async function getPageResults(page: PDFPageProxy): Promise<PageResults> {
+	// Read text and scan images of the page in parallel
+	const [readResults, scanResults] = await Promise.all([read(page), scan(page)]);
+	return { readResults, scanResults };
 }
 
 function mergeResults({ readResults, loadResults, scanResults }: TicketInvoiceParseResults): TicketInvoiceParseData {
