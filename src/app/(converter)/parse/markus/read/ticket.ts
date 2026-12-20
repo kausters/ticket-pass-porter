@@ -38,6 +38,7 @@ export function parseTicket(data: Line[]): TicketReadData {
 
 	return {
 		code: getTicketCode(data),
+		...getTicketVenue(data, titleStartIndex),
 		auditorium: data[titleStartIndex - 2].str,
 		section: data[titleStartIndex - 1].str,
 		name: getTicketName(data, titleStartIndex, headerIndex),
@@ -67,6 +68,14 @@ function getTitleStartIndex(data: Line[], headerIndex: number): number {
 	const index = data.findIndex((line, i) => i > 0 && i < headerIndex && line.y < codeY);
 	assert(index >= 3, 'Could not find the ticket title');
 	return index;
+}
+
+function getTicketVenue(data: Line[], titleStartIndex: number): Pick<TicketReadData, 'cinema' | 'branch'> {
+	// The venue header is everything between the code and the auditorium/section.
+	// Its first item is the cinema name, the rest is the branch.
+	const [cinema, ...branch] = data.slice(1, titleStartIndex - 2).map((line) => line.str.trim());
+	if (cinema === undefined) return {};
+	return branch.length > 0 ? { cinema, branch: branch.join(' ') } : { cinema };
 }
 
 function getShowTable(data: Line[]): ShowTable {

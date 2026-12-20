@@ -50,10 +50,17 @@ describe('parseTicket', () => {
 			const ticket = parseTicket(multiLineTitleTicket);
 			expect(ticket.auditorium).toBe('Auditorija 2');
 			expect(ticket.section).toBe('Zāle');
+			expect(ticket.cinema).toBeUndefined();
+			expect(ticket.branch).toBeUndefined();
 		});
 
 		describe('with a cinema name and location header', () => {
 			const ticket = parseTicket(venueHeaderTicket);
+
+			it('reads the cinema and branch', () => {
+				expect(ticket.cinema).toBe('Forum Cinemas');
+				expect(ticket.branch).toBe('Centrs');
+			});
 
 			it('reads the auditorium and section', () => {
 				expect(ticket.auditorium).toBe('PEPSI auditorija');
