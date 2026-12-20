@@ -2,7 +2,12 @@ import { describe, expect, it } from '@jest/globals';
 import { DateTime } from 'luxon';
 
 import { parseTicket } from './ticket';
-import { multiLineTitleTicket, multiLineTitleTicket2, singleLineTicket } from './ticket.test.fixtures';
+import {
+	multiLineTitleTicket,
+	multiLineTitleTicket2,
+	singleLineTicket,
+	venueHeaderTicket,
+} from './ticket.test.fixtures';
 
 describe('parseTicket', () => {
 	describe('single text-item title', () => {
@@ -37,6 +42,35 @@ describe('parseTicket', () => {
 			const ticket = parseTicket(multiLineTitleTicket2);
 			expect(ticket.name).toBe('Terminators 2. Pastarā diena *Pagarinātā versija* (1991)');
 			expect(ticket.type).toBe('Kino Guru');
+		});
+	});
+
+	describe('venue block', () => {
+		it('reads the auditorium and section without a venue header', () => {
+			const ticket = parseTicket(multiLineTitleTicket);
+			expect(ticket.auditorium).toBe('Auditorija 2');
+			expect(ticket.section).toBe('Zāle');
+		});
+
+		describe('with a cinema name and location header', () => {
+			const ticket = parseTicket(venueHeaderTicket);
+
+			it('reads the auditorium and section', () => {
+				expect(ticket.auditorium).toBe('PEPSI auditorija');
+				expect(ticket.section).toBe('PEPSI zāle');
+			});
+
+			it('reads the title, type and rating', () => {
+				expect(ticket.name).toBe('Kāpa: Trešā daļa');
+				expect(ticket.type).toBe('Kino Guru');
+				expect(ticket.rating).toBe('Līdz 12 g.v. - neiesakām');
+			});
+
+			it('reads the show info', () => {
+				expect(ticket.row).toBe(8);
+				expect(ticket.seat).toBe(20);
+				expect(DateTime.fromISO(ticket.start).toFormat('yyyy-MM-dd HH:mm')).toBe('2026-12-23 19:15');
+			});
 		});
 	});
 
