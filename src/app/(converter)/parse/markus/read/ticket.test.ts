@@ -1,5 +1,5 @@
-import { describe, expect, it } from '@jest/globals';
 import { DateTime } from 'luxon';
+import { describe, expect, it } from 'vitest';
 
 import { parseTicket } from './ticket';
 import {
